@@ -137,6 +137,7 @@ typedef struct {
 typedef struct {
 	Color *col;
 	size_t collen;
+	uint cursorfg;
 	Font font, bfont, ifont, ibfont;
 	GC gc;
 } DC;
@@ -791,6 +792,27 @@ xloadcolor(int i, const char *name, Color *ncolor)
 	return XftColorAllocName(xw.dpy, xw.vis, xw.cmap, name, ncolor);
 }
 
+static double
+linearcomponent(ushort channel)
+{
+	double s = channel / 65535.0;
+
+	return s <= 0.04045 ? s / 12.92 : pow((s + 0.055) / 1.055, 2.4);
+}
+
+static void
+xupdatecursorfg(void)
+{
+	const XRenderColor *c = &dc.col[defaultcs].color;
+	double luminance = 0.2126 * linearcomponent(c->red)
+	                 + 0.7152 * linearcomponent(c->green)
+	                 + 0.0722 * linearcomponent(c->blue);
+
+	/* Compare contrast against black and against white. */
+	dc.cursorfg = (luminance + 0.05) / 0.05 >= 1.05 / (luminance + 0.05)
+	            ? TRUECOLOR(0, 0, 0) : TRUECOLOR(255, 255, 255);
+}
+
 void
 xloadcols(void)
 {
@@ -813,6 +835,7 @@ xloadcols(void)
 			else
 				die("could not allocate color %d\n", i);
 		}
+	xupdatecursorfg();
 	loaded = 1;
 }
 
@@ -842,6 +865,8 @@ xsetcolorname(int x, const char *name)
 
 	XftColorFree(xw.dpy, xw.vis, xw.cmap, &dc.col[x]);
 	dc.col[x] = ncolor;
+	if ((uint)x == defaultcs)
+		xupdatecursorfg();
 
 	return 0;
 }
@@ -1547,7 +1572,7 @@ xdrawcursor(int cx, int cy, Glyph g, int ox, int oy, Glyph og)
 		drawcol = dc.col[defaultrcs];
 		g.fg = defaultcs;
 	} else {
-		g.fg = defaultbg;
+		g.fg = dc.cursorfg;
 		g.bg = defaultcs;
 		drawcol = dc.col[g.bg];
 	}
