@@ -74,7 +74,7 @@ static float cursorthickness_factor3 = 12e-2;
 static float cursorthickness_factor4 = 25e-2;
 
 /* The original cursor's second color, for non-block cursor shapes. */
-static unsigned int defaultcs2 = 258;
+static unsigned int defaultcs2 = 260;
 
 /*
  * bell volume. It must be a value between -100 and 100. Use 0 for disabling
@@ -126,19 +126,22 @@ static const char *colorname[] = {
 
 	[255] = 0,
 
-	/* Custom cursor colors (keep the fork's palette indices). */
-	[256] = "#00ff44", /* cursor background and long strokes */
-	[257] = "#ff00cc", /* cursor reverse color */
-	[258] = "#ff00ff", /* alternative cursor geometry */
-	[259] = "#00ff00", /* reserved alternative reverse cursor */
+	/* more colors can be added after 255 to use with DefaultXX */
+	"#00ff44", /* cursor background and long strokes */
+	"#ff00cc", /* cursor reverse color */
+	"gray90", /* default foreground colour */
+	"black", /* default background colour */
+	"#ff00ff", /* alternative cursor geometry */
+	"#00ff00", /* reserved alternative reverse cursor */
 };
+
 
 /*
  * Default colors (colorname index)
  * foreground, background, cursor, reverse cursor
  */
-unsigned int defaultfg = 7;
-unsigned int defaultbg = 0;
+unsigned int defaultfg = 258;
+unsigned int defaultbg = 259;
 unsigned int defaultcs = 256;
 static unsigned int defaultrcs = 257;
 
