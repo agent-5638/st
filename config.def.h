@@ -128,7 +128,7 @@ static const char *colorname[] = {
 
 	/* more colors can be added after 255 to use with DefaultXX */
 	"#00ff44", /* cursor background and long strokes */
-	"#ff00cc", /* cursor reverse color */
+	"#ff00bb", /* cursor reverse color */
 	"gray90", /* default foreground colour */
 	"black", /* default background colour */
 	"#ff00ff", /* alternative cursor geometry */
